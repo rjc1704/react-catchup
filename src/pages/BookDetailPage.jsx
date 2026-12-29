@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
+import Loading from "../components/Loading.jsx";
 
 function BookDetailPage() {
   const { id } = useParams();
@@ -25,7 +26,7 @@ function BookDetailPage() {
   if (isLoading) {
     return (
       <main>
-        <p>불러오는 중...</p>
+        <Loading />
       </main>
     );
   }

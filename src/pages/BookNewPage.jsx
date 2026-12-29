@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import TextField from "../components/TextField.jsx";
 
 function BookNewPage() {
   const [title, setTitle] = useState("");
@@ -29,22 +30,16 @@ function BookNewPage() {
       <h1>책 추가</h1>
 
       <form className="book-form" onSubmit={handleSubmit}>
-        <label>
-          제목
-          <input
-            type="text"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-        </label>
-        <label>
-          저자
-          <input
-            type="text"
-            value={author}
-            onChange={(event) => setAuthor(event.target.value)}
-          />
-        </label>
+        <TextField
+          label="제목"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+        />
+        <TextField
+          label="저자"
+          value={author}
+          onChange={(event) => setAuthor(event.target.value)}
+        />
         <button type="submit">책 추가하기</button>
       </form>
     </main>
