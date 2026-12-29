@@ -1,21 +1,50 @@
+import { useEffect, useState } from "react";
+
 function App() {
-  // TODO 1. isOpen을 useState로 바꿔 보세요. (초기값: true)
-  const isOpen = true;
+  const [isOpen, setIsOpen] = useState(true);
+  const [books, setBooks] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // TODO 2. books를 useState로 바꿔 보세요. (초기값: 빈 배열)
-  const books = [{ id: 1, title: "임시 책", author: "임시 저자" }];
+  // TODO 1. title과 author를 저장할 state를 만드세요. (초기값: 빈 문자열)
 
-  // TODO 3. isLoading을 useState로 바꿔 보세요. (초기값: true)
-  const isLoading = false;
+  useEffect(() => {
+    const fetchBooks = async () => {
+      const response = await fetch("http://localhost:4000/books");
+      const data = await response.json();
+      setBooks(data);
+      setIsLoading(false);
+    };
 
-  // TODO 2. useEffect로 화면이 처음 나타날 때 책 목록을 가져오세요.
+    fetchBooks();
+  }, []);
+
+  const handleSubmit = async (event) => {
+    // TODO 2. 폼을 제출해도 새로고침되지 않게 막으세요.
+    // TODO 3. 제목이나 저자가 비어 있으면 alert를 띄우고 함수를 끝내세요.
+    // TODO 4. POST 요청으로 새 책을 추가하세요.
+    // TODO 5. 응답으로 받은 책을 목록에 추가하고, 입력창을 비우세요.
+  };
 
   return (
     <main>
       <h1>나의 책장</h1>
 
-      {/* TODO 1. 버튼을 클릭하면 isOpen이 반대로 바뀌게 해 보세요. */}
-      <button>{isOpen ? "목록 숨기기" : "목록 보기"}</button>
+      <form className="book-form" onSubmit={handleSubmit}>
+        {/* TODO 1. 두 input에 value와 onChange를 연결하세요. */}
+        <label>
+          제목
+          <input type="text" />
+        </label>
+        <label>
+          저자
+          <input type="text" />
+        </label>
+        <button type="submit">책 추가하기</button>
+      </form>
+
+      <button onClick={() => setIsOpen(!isOpen)}>
+        {isOpen ? "목록 숨기기" : "목록 보기"}
+      </button>
 
       {isLoading && <p>불러오는 중...</p>}
 
