@@ -1,12 +1,20 @@
+import { Routes, Route } from "react-router";
 import Header from "./components/Header.jsx";
+import BookDetailPage from "./pages/BookDetailPage.jsx";
+import BookNewPage from "./pages/BookNewPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 function App() {
   return (
     <>
       <Header />
-      {/* TODO 2. Routes와 Route로 주소마다 알맞은 페이지를 보여주세요. */}
-      <HomePage />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/books/:id" element={<BookDetailPage />} />
+        <Route path="/books/new" element={<BookNewPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
     </>
   );
 }

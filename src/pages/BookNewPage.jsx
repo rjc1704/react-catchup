@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 
 function BookNewPage() {
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
 
-  // TODO 5. useNavigate로 navigate 함수를 만드세요.
+  const navigate = useNavigate();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -20,7 +21,7 @@ function BookNewPage() {
       body: JSON.stringify({ title, author }),
     });
 
-    // TODO 5. 책을 추가한 다음 목록 페이지("/")로 이동하세요.
+    navigate("/");
   };
 
   return (

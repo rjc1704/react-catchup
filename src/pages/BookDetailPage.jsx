@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
+import { useParams } from "react-router";
 
 function BookDetailPage() {
-  // TODO 4. useParams로 주소에 있는 id를 꺼내세요.
-  const id = 1;
+  const { id } = useParams();
 
   const [book, setBook] = useState(null);
   const [isLoading, setIsLoading] = useState(true);

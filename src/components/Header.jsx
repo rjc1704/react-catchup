@@ -1,4 +1,5 @@
 import { useContext } from "react";
+import { Link } from "react-router";
 import { FavoriteContext } from "../context/FavoriteContext.jsx";
 
 function Header() {
@@ -6,9 +7,8 @@ function Header() {
 
   return (
     <header className="header">
-      {/* TODO 3. "나의 책장"은 "/", "책 추가"는 "/books/new"로 이동하는 Link로 바꾸세요. */}
-      <strong>나의 책장</strong>
-      <span>책 추가</span>
+      <Link to="/">나의 책장</Link>
+      <Link to="/books/new">책 추가</Link>
       <span className="favorite-count">찜한 책 {favoriteIds.length}권</span>
     </header>
   );

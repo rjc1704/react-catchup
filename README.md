@@ -1,106 +1,101 @@
-# 문제 4. React Router로 페이지 나누기
+# 문제 5. 컴포넌트 분리하기
 
-권장 시간: 20분
+권장 시간: 15분
 
-페이지 컴포넌트는 `src/pages`에 모두 준비되어 있습니다. 하지만 지금은 어떤 주소로 가도 목록만 보여요.
-주소마다 알맞은 페이지를 연결하고, **리스트 페이지 → 상세 페이지**로 이동하는 패턴을 익혀 보세요.
-
-> `react-router`는 이미 설치되어 있습니다.
-
-## 페이지 구성
-
-| 주소 | 컴포넌트 | 설명 |
-| --- | --- | --- |
-| `/` | `HomePage` | 책 목록 |
-| `/books/:id` | `BookDetailPage` | 책 상세 |
-| `/books/new` | `BookNewPage` | 책 추가 |
-| 그 외 모든 주소 | `NotFoundPage` | 404 화면 |
+앱의 모든 기능이 완성되어 있습니다! 그런데 코드를 보면 같은 모양이 반복되거나, 한 파일이 너무 길어요.
+**화면과 동작은 그대로 두고** 코드만 작은 컴포넌트로 나눠 보세요.
 
 ## 요구사항
 
-순서대로 진행하면 됩니다.
+쉬운 것부터 순서대로 진행합니다. 새 파일은 모두 `src/components` 폴더에 직접 만드세요.
 
-1. `src/main.jsx`: 앱 전체를 `BrowserRouter`로 감쌉니다.
-2. `src/App.jsx`: 위 표를 보고 `Routes`와 `Route`를 설정합니다. `Header`는 모든 페이지에 보입니다.
-3. `src/components/Header.jsx`, `src/pages/HomePage.jsx`: `Link`로 페이지를 이동합니다.
-   - 헤더의 "나의 책장" → `/`
-   - 헤더의 "책 추가" → `/books/new`
-   - 목록의 책 제목 → 그 책의 상세 페이지 (예: `/books/2`)
-4. `src/pages/BookDetailPage.jsx`: `useParams`로 주소의 `id`를 꺼내 알맞은 책을 보여줍니다.
-5. `src/pages/BookNewPage.jsx`: 책을 추가하면 `useNavigate`로 목록 페이지(`/`)로 이동합니다.
+1. **`Loading.jsx`** (props 없음)
+   - `HomePage`와 `BookDetailPage`에서 반복되는 `<p>불러오는 중...</p>`를 분리합니다.
+2. **`BookItem.jsx`** (값과 함수를 props로 받기)
+   - `HomePage`의 `<li>...</li>` 부분을 분리합니다.
+   - props: `book`, `isFavorite`, `onToggle`
+3. **`TextField.jsx`** (폼에서 재사용하기)
+   - `BookNewPage`에서 두 번 반복되는 `<label>...</label>` 부분을 분리합니다.
+   - props: `label`, `value`, `onChange`
+
+완성하면 이렇게 사용할 수 있어야 합니다.
+
+```jsx
+<Loading />
+
+<BookItem
+  key={book.id}
+  book={book}
+  isFavorite={favoriteIds.includes(book.id)}
+  onToggle={() => toggleFavorite(book.id)}
+/>
+
+<TextField
+  label="제목"
+  value={title}
+  onChange={(event) => setTitle(event.target.value)}
+/>
+```
 
 ## 미니 복습
 
-모두 `react-router`에서 가져옵니다.
+**props**: 부모가 자식에게 값이나 함수를 전달하는 방법입니다.
 
 ```jsx
-import { BrowserRouter, Routes, Route, Link, useParams, useNavigate } from "react-router";
-```
+// 자식: 받아서 사용하기
+function UserCard({ name, onDelete }) {
+  return (
+    <div>
+      <p>{name}</p>
+      <button onClick={onDelete}>삭제</button>
+    </div>
+  );
+}
 
-**라우트 설정**: `:id`는 바뀌는 값, `*`는 나머지 모든 주소를 뜻합니다.
+export default UserCard;
+```
 
 ```jsx
-<Routes>
-  <Route path="/users" element={<UserListPage />} />
-  <Route path="/users/:id" element={<UserDetailPage />} />
-  <Route path="*" element={<NotFoundPage />} />
-</Routes>
+// 부모: 전달하기
+<UserCard name="철수" onDelete={() => deleteUser(1)} />
 ```
 
-**이동하기**: 클릭해서 이동할 때는 `Link`, 코드로 이동할 때는 `useNavigate`를 사용합니다.
-
-```jsx
-<Link to="/users">유저 목록</Link>;
-
-const navigate = useNavigate();
-navigate("/users");
-```
-
-**주소의 값 꺼내기**: 주소가 `/users/3`이고 path가 `/users/:id`라면 `id`는 `"3"`입니다.
-
-```jsx
-const { id } = useParams();
-```
+**분리하는 순서**: 새 파일 만들기 → JSX 옮기기 → 빨간 줄이 생기는 값을 props로 받기 → 부모에서 불러와 사용하기
 
 ## 막힐 때 보는 힌트
 
 <details>
-<summary>힌트 1. BrowserRouter는 어디에?</summary>
+<summary>힌트 1. key는 어디에 써야 할까?</summary>
 
-`StrictMode` 바로 안쪽에서 `FavoriteProvider`를 감싸면 됩니다.
-
-</details>
-
-<details>
-<summary>힌트 2. 책마다 다른 주소로 연결하기</summary>
-
-백틱(`` ` ``)과 `${}`를 사용합니다.
-
-```jsx
-<Link to={`/users/${user.id}`}>{user.name}</Link>
-```
+`map` 안에서 바로 반환하는 태그에 씁니다. `<li>`에 있던 `key`를 지우고 `<BookItem key={book.id} ... />`에 적어 주세요.
 
 </details>
 
 <details>
-<summary>힌트 3. 화면이 하얗게 나와요</summary>
+<summary>힌트 2. Link is not defined 에러가 나요</summary>
 
-브라우저 개발자 도구의 Console을 확인하세요. `Link`나 `Routes`가 `BrowserRouter` 바깥에 있거나 import를 빠뜨렸을 때 자주 생깁니다.
+`Link`를 사용하는 코드가 `BookItem.jsx`로 옮겨졌으니, import도 그 파일에 있어야 합니다.
+
+</details>
+
+<details>
+<summary>힌트 3. BookItem의 버튼은 어떻게 바뀌나요?</summary>
+
+`favoriteIds.includes(book.id)` 대신 `isFavorite`을, `() => toggleFavorite(book.id)` 대신 `onToggle`을 사용합니다.
 
 </details>
 
 ## 완료 체크
 
-- [ ] 책 제목을 클릭하면 새로고침 없이 그 책의 상세 페이지로 이동한다.
-- [ ] 책을 추가하면 목록 페이지로 이동하고, 추가한 책이 보인다.
-- [ ] 찜을 한 뒤 다른 페이지로 이동해도 헤더의 숫자가 그대로다.
-- [ ] `/hello`처럼 없는 주소로 가면 404 화면이 보인다.
+- [ ] `src/components`에 `Loading.jsx`, `BookItem.jsx`, `TextField.jsx`가 있다.
+- [ ] 목록, 찜, 상세 이동, 책 추가가 분리하기 전과 똑같이 동작한다.
+- [ ] 브라우저 Console에 `key` 경고가 없다.
 
 ## 다음 문제로 이동하기
 
 ```bash
 git add .
-git commit -m "problem-4 풀이"
-git switch problem-5
+git commit -m "problem-5 풀이"
+git switch problem-6
 npm run dev
 ```
