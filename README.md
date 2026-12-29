@@ -101,6 +101,9 @@ const { id } = useParams();
 ```bash
 git add .
 git commit -m "problem-4 풀이"
-git switch problem-5
+git switch -c problem-5
+git reset --hard origin/problem-5
 npm run dev
 ```
+
+> `git reset --hard`는 지금 코드를 다음 문제의 시작 코드로 덮어씌웁니다. 커밋하지 않은 풀이는 사라지니 **커밋을 꼭 먼저** 하세요!
