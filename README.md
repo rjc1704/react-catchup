@@ -1,105 +1,106 @@
-# 문제 3. Context API로 전역 상태 만들기
+# 문제 4. React Router로 페이지 나누기
 
 권장 시간: 20분
 
-책을 "찜"하는 기능을 만듭니다. 찜 버튼은 `HomePage`에, 찜한 개수는 `Header`에 있어요.
-서로 다른 두 컴포넌트가 **같은 상태**를 사용할 수 있도록 Context를 만들어 보세요.
+페이지 컴포넌트는 `src/pages`에 모두 준비되어 있습니다. 하지만 지금은 어떤 주소로 가도 목록만 보여요.
+주소마다 알맞은 페이지를 연결하고, **리스트 페이지 → 상세 페이지**로 이동하는 패턴을 익혀 보세요.
 
-```
-main.jsx
-└─ FavoriteProvider   ← 찜 상태를 가지고 있는 곳
-   └─ App
-      ├─ Header       ← 찜한 개수를 보여주는 곳
-      └─ HomePage     ← 찜 버튼을 누르는 곳
-```
+> `react-router`는 이미 설치되어 있습니다.
 
-> 2번에서 만든 책 추가 폼은 잠시 빼 두었어요. 4번 문제에서 별도의 페이지로 다시 만납니다.
+## 페이지 구성
+
+| 주소 | 컴포넌트 | 설명 |
+| --- | --- | --- |
+| `/` | `HomePage` | 책 목록 |
+| `/books/:id` | `BookDetailPage` | 책 상세 |
+| `/books/new` | `BookNewPage` | 책 추가 |
+| 그 외 모든 주소 | `NotFoundPage` | 404 화면 |
 
 ## 요구사항
 
 순서대로 진행하면 됩니다.
 
-1. `src/context/FavoriteContext.jsx`: `FavoriteContext`를 만듭니다.
-2. `src/context/FavoriteContext.jsx`: `FavoriteProvider`를 만들고 `favoriteIds`와 `toggleFavorite`을 전달합니다.
-3. `src/main.jsx`: `App`을 `FavoriteProvider`로 감쌉니다.
-4. `src/components/Header.jsx`: 찜한 책이 몇 권인지 보여줍니다.
-5. `src/pages/HomePage.jsx`: 버튼을 누르면 찜이 추가되거나 취소됩니다. 찜한 책은 `❤️ 찜`, 아닌 책은 `🤍 찜`으로 보입니다.
+1. `src/main.jsx`: 앱 전체를 `BrowserRouter`로 감쌉니다.
+2. `src/App.jsx`: 위 표를 보고 `Routes`와 `Route`를 설정합니다. `Header`는 모든 페이지에 보입니다.
+3. `src/components/Header.jsx`, `src/pages/HomePage.jsx`: `Link`로 페이지를 이동합니다.
+   - 헤더의 "나의 책장" → `/`
+   - 헤더의 "책 추가" → `/books/new`
+   - 목록의 책 제목 → 그 책의 상세 페이지 (예: `/books/2`)
+4. `src/pages/BookDetailPage.jsx`: `useParams`로 주소의 `id`를 꺼내 알맞은 책을 보여줍니다.
+5. `src/pages/BookNewPage.jsx`: 책을 추가하면 `useNavigate`로 목록 페이지(`/`)로 이동합니다.
 
 ## 미니 복습
 
-Context는 **만들기 → 감싸기 → 꺼내 쓰기** 3단계만 기억하세요.
+모두 `react-router`에서 가져옵니다.
 
 ```jsx
-// 1. 만들기
-import { createContext, useState } from "react";
-
-export const ThemeContext = createContext();
-
-export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState("light");
-
-  return (
-    <ThemeContext.Provider value={{ theme, setTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
-}
+import { BrowserRouter, Routes, Route, Link, useParams, useNavigate } from "react-router";
 ```
 
-```jsx
-// 2. 감싸기
-<ThemeProvider>
-  <App />
-</ThemeProvider>
-```
+**라우트 설정**: `:id`는 바뀌는 값, `*`는 나머지 모든 주소를 뜻합니다.
 
 ```jsx
-// 3. 꺼내 쓰기
-const { theme } = useContext(ThemeContext);
+<Routes>
+  <Route path="/users" element={<UserListPage />} />
+  <Route path="/users/:id" element={<UserDetailPage />} />
+  <Route path="*" element={<NotFoundPage />} />
+</Routes>
+```
+
+**이동하기**: 클릭해서 이동할 때는 `Link`, 코드로 이동할 때는 `useNavigate`를 사용합니다.
+
+```jsx
+<Link to="/users">유저 목록</Link>;
+
+const navigate = useNavigate();
+navigate("/users");
+```
+
+**주소의 값 꺼내기**: 주소가 `/users/3`이고 path가 `/users/:id`라면 `id`는 `"3"`입니다.
+
+```jsx
+const { id } = useParams();
 ```
 
 ## 막힐 때 보는 힌트
 
 <details>
-<summary>힌트 1. 배열에 값이 있는지 확인하기</summary>
+<summary>힌트 1. BrowserRouter는 어디에?</summary>
+
+`StrictMode` 바로 안쪽에서 `FavoriteProvider`를 감싸면 됩니다.
+
+</details>
+
+<details>
+<summary>힌트 2. 책마다 다른 주소로 연결하기</summary>
+
+백틱(`` ` ``)과 `${}`를 사용합니다.
 
 ```jsx
-[1, 2, 3].includes(2); // true
+<Link to={`/users/${user.id}`}>{user.name}</Link>
 ```
 
 </details>
 
 <details>
-<summary>힌트 2. 배열 state에서 추가하고 빼기</summary>
+<summary>힌트 3. 화면이 하얗게 나와요</summary>
 
-```jsx
-setNumbers([...numbers, 4]); // 4 추가하기
-setNumbers(numbers.filter((number) => number !== 4)); // 4 빼기
-```
-
-</details>
-
-<details>
-<summary>힌트 3. 버튼을 누를 때 값을 함께 전달하기</summary>
-
-```jsx
-<button onClick={() => remove(user.id)}>삭제</button>
-```
+브라우저 개발자 도구의 Console을 확인하세요. `Link`나 `Routes`가 `BrowserRouter` 바깥에 있거나 import를 빠뜨렸을 때 자주 생깁니다.
 
 </details>
 
 ## 완료 체크
 
-- [ ] 찜 버튼을 누르면 `🤍`가 `❤️`로 바뀌고, 헤더의 숫자가 1 늘어난다.
-- [ ] 다시 누르면 `🤍`로 돌아오고, 헤더의 숫자가 1 줄어든다.
-
-> 새로고침하면 찜이 사라지는 것은 정상입니다. state는 새로고침하면 처음 값으로 돌아가요.
+- [ ] 책 제목을 클릭하면 새로고침 없이 그 책의 상세 페이지로 이동한다.
+- [ ] 책을 추가하면 목록 페이지로 이동하고, 추가한 책이 보인다.
+- [ ] 찜을 한 뒤 다른 페이지로 이동해도 헤더의 숫자가 그대로다.
+- [ ] `/hello`처럼 없는 주소로 가면 404 화면이 보인다.
 
 ## 다음 문제로 이동하기
 
 ```bash
 git add .
-git commit -m "problem-3 풀이"
-git switch problem-4
+git commit -m "problem-4 풀이"
+git switch problem-5
 npm run dev
 ```

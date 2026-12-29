@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { FavoriteContext } from "../context/FavoriteContext.jsx";
 
 function HomePage() {
   const [isOpen, setIsOpen] = useState(true);
   const [books, setBooks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // TODO 5. useContext로 favoriteIds와 toggleFavorite을 꺼내세요.
+  const { favoriteIds, toggleFavorite } = useContext(FavoriteContext);
 
   useEffect(() => {
     const fetchBooks = async () => {
@@ -33,11 +34,13 @@ function HomePage() {
           {books.map((book) => (
             <li key={book.id} className="book-item">
               <div>
+                {/* TODO 3. 제목을 클릭하면 상세 페이지로 이동하는 Link를 만드세요. */}
                 <h3>{book.title}</h3>
                 <p>{book.author}</p>
               </div>
-              {/* TODO 5. 클릭하면 찜이 바뀌고, 찜한 책은 "❤️ 찜"으로 보이게 하세요. */}
-              <button>🤍 찜</button>
+              <button onClick={() => toggleFavorite(book.id)}>
+                {favoriteIds.includes(book.id) ? "❤️ 찜" : "🤍 찜"}
+              </button>
             </li>
           ))}
         </ul>

@@ -1,5 +1,21 @@
-// TODO 1. createContext로 FavoriteContext를 만들고 export 하세요.
+import { createContext, useState } from "react";
 
-// TODO 2. FavoriteProvider 컴포넌트를 만들고 export 하세요.
-//  - favoriteIds: 찜한 책의 id를 모아 둔 배열 state (초기값: 빈 배열)
-//  - toggleFavorite(id): 이미 찜한 책이면 빼고, 아니면 추가하는 함수
+export const FavoriteContext = createContext();
+
+export function FavoriteProvider({ children }) {
+  const [favoriteIds, setFavoriteIds] = useState([]);
+
+  const toggleFavorite = (id) => {
+    if (favoriteIds.includes(id)) {
+      setFavoriteIds(favoriteIds.filter((favoriteId) => favoriteId !== id));
+    } else {
+      setFavoriteIds([...favoriteIds, id]);
+    }
+  };
+
+  return (
+    <FavoriteContext.Provider value={{ favoriteIds, toggleFavorite }}>
+      {children}
+    </FavoriteContext.Provider>
+  );
+}
