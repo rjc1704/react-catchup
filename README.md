@@ -92,13 +92,6 @@ useEffect(() => {
 
 </details>
 
-<details>
-<summary>요청이 두 번 가요!</summary>
-
-정상입니다. 개발 중에는 `StrictMode`가 실수를 찾아 주려고 effect를 한 번 더 실행해요.
-
-</details>
-
 ## 완료 체크
 
 - [ ] 새로고침하면 "불러오는 중..."이 잠깐 보였다가 사라진다.
