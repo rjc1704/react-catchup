@@ -67,7 +67,7 @@ const { id } = useParams();
 <details>
 <summary>힌트 1. BrowserRouter는 어디에?</summary>
 
-`StrictMode` 바로 안쪽에서 `FavoriteProvider`를 감싸면 됩니다.
+`FavoriteProvider` 바깥쪽을 `BrowserRouter`로 감싸면 됩니다.
 
 </details>
 
